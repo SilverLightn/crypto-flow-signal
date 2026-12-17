@@ -4,6 +4,8 @@ Two questions matter here. Does trade flow improve the forecast? Does the signal
 
 ![Cost sensitivity of the long-or-flat strategies](results/cost_sensitivity.png)
 
+See the [cross-market transfer experiment](#cross-market-transfer) for results on official Binance BTC, ETH, and SOL bars.
+
 ## Experiment
 
 - **Source.** [Hugging Face BTCUSDT spot bars](https://huggingface.co/datasets/vaquum/binance_btcusdt_30m_klines), pinned in code with SHA-256 verification. The bars download at run time. The repository includes code, test metrics and the cost-sensitivity figure.
@@ -35,3 +37,25 @@ python -m unittest -q
 [Forecast metrics](results/forecast.csv) · [Cost sweep](results/execution.csv) · [Run metadata](results/run.json)
 
 Code and write-up prepared with AI assistance, December 2026.
+
+## Cross-market transfer
+
+Does a probability model fitted on BTC work on ETH and SOL? A second experiment uses 213 [official Binance spot archives](https://github.com/binance/binance-public-data#klines) for BTCUSDT, ETHUSDT, and SOLUSDT. The raw hourly bars provide taker-buy volume directly.
+
+- **Train:** 2021–2023. Fit the same classifier with and without taker imbalance on each market.
+- **Set thresholds:** 2024. The long-or-flat rule uses the 90th percentile of each model's scores on its target market. This step uses no target labels. The BTC model weights are frozen for both transfers.
+- **Test:** January 2025–November 2026. There are 16,773 held-out hours per market. After the signal hour closes, wait one complete hour, then hold from the next open to the following open. Labels that reach into another split are left out of the earlier split.
+- **Compare:** A constant probability estimated from training, the same-market models, BTC-trained models on ETH and SOL, and a buy-and-hold trading benchmark. Long-or-flat results are reported with 0, 1, 3, 5 and 10 bp per side.
+
+![Paired whole-week bootstrap intervals for the effect of adding taker flow](results/transfer/flow_ablation.png)
+
+Adding taker-flow features raised Brier loss in **all five model comparisons**. Every 95% interval includes zero, and the constant training up-rate had the lowest Brier loss in each market. At **1 bp per side**, all four BTC-trained rules transferred to ETH and SOL had negative annualized arithmetic net returns. The least negative was the flow model on SOL at **−4.60%**. The test covers three pairs on one exchange and uses bar opens as execution proxies.
+
+From the repo root, after installing the dependencies above:
+
+```bash
+python transfer.py
+python -m unittest -q
+```
+
+[Forecasts by year](results/transfer/forecasts.csv) · [Flow comparisons and intervals](results/transfer/flow_ablation.csv) · [Cost sweep](results/transfer/execution.csv) · [Source hashes](results/transfer/sources.csv)
