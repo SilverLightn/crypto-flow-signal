@@ -1,0 +1,4 @@
+model,auc,brier
+training_up_rate,0.50000000,0.25000628
+price_activity,0.51802957,0.25063796
+price_activity_flow,0.51709520,0.25125031

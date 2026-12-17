@@ -1,0 +1,16 @@
+{
+  "dataset_revision": "7a3bd8372d9e368565a50bc74ded5db1a5b5e4de",
+  "data_sha256": "5634ceaa53f690973e35d906e09c75a78a69d4e6f35ca643e7b12c7dacb7e6cc",
+  "source_rows": 121936,
+  "train_hours": 26054,
+  "validation_hours": 8742,
+  "test_hours": 25942,
+  "first_test_signal_open_utc": "2024-01-01 00:00:00+00:00",
+  "last_test_exit_utc": "2026-12-16 23:00:00+00:00",
+  "positive_hours_pct": 50.27368745663403,
+  "flow_incremental_brier_improvement": -0.0006123556170016792,
+  "flow_incremental_brier_improvement_week_bootstrap_ci95": [
+    -0.001033036809195684,
+    -0.00021665815542396433
+  ]
+}
