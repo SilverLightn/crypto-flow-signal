@@ -1,0 +1,19 @@
+{
+  "train_end_exclusive": "2024-01-01",
+  "calibration_end_exclusive": "2025-01-01",
+  "test_start": "2025-01-01",
+  "test_last_archive": "2026-11",
+  "architectures": [
+    "price/activity",
+    "price/activity + taker flow"
+  ],
+  "calibrator": "LogisticRegression(C=1) on validation logits",
+  "sources_verified_against_manifest": true,
+  "archives": 213,
+  "test_hours_per_market": {
+    "BTCUSDT": 16773,
+    "ETHUSDT": 16773,
+    "SOLUSDT": 16773
+  },
+  "note": "Retrospective extension of the previously examined cross-market benchmark; no fresh independent holdout."
+}

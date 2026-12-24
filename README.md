@@ -59,3 +59,26 @@ python -m unittest -q
 ```
 
 [Forecasts by year](results/transfer/forecasts.csv) · [Flow comparisons and intervals](results/transfer/flow_ablation.csv) · [Cost sweep](results/transfer/execution.csv) · [Source hashes](results/transfer/sources.csv)
+
+## Can calibrated probabilities improve cross-market forecasting?
+
+The raw probabilities were overconfident relative to their weak ranking signal. Fit a separate regularized sigmoid calibrator on the logits of each model's **2024 validation** probabilities and target-market labels, then freeze it for 2025–November 2026. Compare against both a 2021–2023 constant up-rate and a constant up-rate from 2024. The BTC-trained classifier itself remains unchanged for transfers, but the calibrator now uses target-market validation labels; this is supervised transfer calibration, not zero-shot transfer. Reliability bins are also fixed by validation prediction quantiles.
+
+![Paired Brier loss changes after sigmoid calibration](results/calibration/brier_contrasts.png)
+
+| Market | Local price/activity raw → calibrated Brier | Local flow raw → calibrated Brier | Training constant Brier |
+|---|---:|---:|---:|
+| BTC | 0.251389 → 0.250025 | 0.251881 → 0.250069 | 0.250037 |
+| ETH | 0.250819 → 0.249813 | 0.251241 → 0.249926 | 0.249993 |
+| SOL | 0.250655 → 0.249925 | 0.250973 → 0.249958 | 0.250046 |
+
+Calibration reduced Brier loss in **all 10** local/transfer model comparisons. The individual paired whole-week bootstrap 95% intervals are positive (not adjusted for multiple comparisons, and markets share many common shocks). Nine calibrated models beat the constant training rate numerically, although the margin was small: the largest reduction versus that constant was 0.000222 on the BTC-to-SOL price model. Fitted sigmoid slopes were all positive and ranged from 0.258 to 0.565; they shrink extreme predicted odds. ROC AUC is unchanged because each fitted transform is strictly monotone. More reliable probabilities therefore do not create new ranking information or improve a percentile-based trading rule with its threshold transformed consistently. The original cost results remain unchanged.
+
+This is a retrospective extension on the same held-out periods already examined in the transfer study, not a new independent test. The next step would be a fresh out-of-period validation of probability forecasts and execution economics, rather than adding more model complexity. The data panel contains 213 public Binance monthly archives with pinned hashes.
+
+```bash
+python calibration.py
+python -m unittest -q
+```
+
+[Scores and year breakdown](results/calibration/metrics.csv) · [Paired loss intervals](results/calibration/paired_brier.csv) · [Frozen sigmoid coefficients](results/calibration/calibration_parameters.csv) · [Reliability bins](results/calibration/reliability.csv) · [Run metadata](results/calibration/run.json)
