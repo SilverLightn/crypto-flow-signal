@@ -82,3 +82,7 @@ python -m unittest -q
 ```
 
 [Scores and year breakdown](results/calibration/metrics.csv) · [Paired loss intervals](results/calibration/paired_brier.csv) · [Frozen sigmoid coefficients](results/calibration/calibration_parameters.csv) · [Reliability bins](results/calibration/reliability.csv) · [Run metadata](results/calibration/run.json)
+
+## Minute-snapshot order-book directional benchmark
+
+A separate [microstructure research module](microstructure/) tests a temporal Conv1D ensemble against logistic and boosting baselines on 4,515 chronological Coinbase BTC order-book snapshots (5-minute target after a 2-minute delay). It uses pinned CC0 data, strict gap/partition checks, hourly-block uncertainty and nonoverlapping quote-crossing cost diagnostics. The neural model did not beat simple baselines; the standalone report shows why. This is a new December 2026 experiment, not part of the hourly Binance results above.
