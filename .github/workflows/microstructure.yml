@@ -1,0 +1,33 @@
+name: Microstructure benchmark tests
+
+on:
+  push:
+    paths:
+      - "microstructure/**"
+      - ".github/workflows/microstructure.yml"
+  pull_request:
+    paths:
+      - "microstructure/**"
+      - ".github/workflows/microstructure.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: microstructure
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run offline unit tests
+        run: python -m unittest -v
